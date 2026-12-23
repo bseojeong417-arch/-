@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
@@ -7,6 +9,11 @@ st.set_page_config(page_title="안전거리 내비게이션 시뮬레이터", la
 
 
 def configure_korean_font():
+    nanum_dir = Path("/usr/share/fonts/truetype/nanum")
+    if nanum_dir.is_dir():
+        for font_path in nanum_dir.glob("NanumGothic*.ttf"):
+            fm.fontManager.addfont(str(font_path))
+
     candidates = [
         "NanumGothic",
         "NanumBarunGothic",
@@ -17,11 +24,15 @@ def configure_korean_font():
         "UnDotum",
     ]
     available = {f.name for f in fm.fontManager.ttflist}
+    selected_font = None
     for name in candidates:
         if name in available:
             plt.rcParams["font.family"] = name
+            selected_font = name
             break
     plt.rcParams["axes.unicode_minus"] = False
+    if selected_font is None:
+        st.warning("한글 폰트를 찾지 못했습니다. 배포 로그에서 fonts-nanum 설치 여부를 확인해 주세요.")
 
 
 configure_korean_font()
